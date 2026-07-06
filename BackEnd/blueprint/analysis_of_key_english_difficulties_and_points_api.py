@@ -1,19 +1,19 @@
 import inspect
-import os
 
-import requests
 from flask import Blueprint, request, jsonify
 
 from Tools import log_manager
 from Tools.token_manager import verify_token
+from Model.tong_yi_qian_wen import get_ai_output_fun  # 直接导入 AI 函数
 
 analysis_of_key_english_difficulties_and_points_bp = Blueprint(
     'analysis_of_key_english_difficulties_and_points_api',
     __name__,
-    url_prefix = '/analysis_of_key_english_difficulties_and_points'
+    url_prefix='/analysis_of_key_english_difficulties_and_points'
 )
 
-@analysis_of_key_english_difficulties_and_points_bp.route('/check_token', methods = ["POST"])
+
+@analysis_of_key_english_difficulties_and_points_bp.route('/check_token', methods=["POST"])
 def check_token():
     token = request.form.get('token')
 
@@ -27,8 +27,9 @@ def check_token():
     else:
         return jsonify({'TF': 'F', 'message': 'Token is invalid or expired'})
 
+
 @analysis_of_key_english_difficulties_and_points_bp.route(
-    '/get_analysis_of_key_english_difficulties_and_points', methods = ['POST']
+    '/get_analysis_of_key_english_difficulties_and_points', methods=['POST']
 )
 def get_analysis_of_key_english_difficulties_and_points():
     token = request.form.get('token')
@@ -89,17 +90,12 @@ def get_analysis_of_key_english_difficulties_and_points():
     """
 
     try:
-        response = requests.post(
-            url = os.getenv('AI_URL') + '/get_ai_output',
-            data={
-                'user_input': str(user_input),
-                'system_prompt': system_prompt
-            }
-        )
-        ai_output = response.text
+        ai_output = get_ai_output_fun(
+            str(user_input), system_prompt)  # 直接调用 AI 函数
 
     except Exception as e:
-        log_manager.log_error(__file__, inspect.currentframe().f_lineno, str(e))
+        log_manager.log_error(
+            __file__, inspect.currentframe().f_lineno, str(e))
         return jsonify({'TF': 'F', 'message': 'AI api is not available, please try again later'})
 
     return jsonify({'TF': 'T', 'ai_output': ai_output})

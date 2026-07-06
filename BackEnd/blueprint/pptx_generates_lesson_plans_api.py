@@ -1,10 +1,10 @@
 import inspect
-import os
-import requests
+
 from flask import Blueprint, request, jsonify
 
 from Tools import log_manager
 from Tools.token_manager import verify_token
+from Model.tong_yi_qian_wen import get_ai_output_fun  # 直接导入 AI 函数
 
 pptx_generates_lesson_plans_bp = Blueprint(
     'pptx_generates_lesson_plans_bp', __name__, url_prefix = '/pptx_generates_lesson_plans'
@@ -66,14 +66,7 @@ def get_questions_by_pptx_text():
         "用户提供原始提示词": "根据 Pptx 知识库内容，生成一份教学方案。" + user_request,
     }
     try:
-        response = requests.post(
-            url = os.getenv('AI_URL') + '/get_ai_output',
-            data = {
-                'user_input': str(user_input),
-                'system_prompt': system_prompt
-            }
-        )
-        user_request = response.text
+        user_request = get_ai_output_fun(str(user_input), system_prompt)  # 直接调用 AI 函数优化提示词
 
     except Exception as e:
         log_manager.log_error(__file__, inspect.currentframe().f_lineno, str(e))
@@ -99,14 +92,8 @@ def get_questions_by_pptx_text():
         "用户要求": user_request
     }
     try:
-        response = requests.post(
-            url = os.getenv('AI_URL') + '/get_ai_output',
-            data = {
-                'user_input': str(user_input),
-                'system_prompt': system_prompt
-            }
-        )
-        return jsonify({'TF': 'T', 'ai_output': response.text})
+        ai_output = get_ai_output_fun(str(user_input), system_prompt)  # 直接调用 AI 函数生成教案
+        return jsonify({'TF': 'T', 'ai_output': ai_output})
     except Exception as e:
         log_manager.log_error(__file__, inspect.currentframe().f_lineno, str(e))
         return jsonify({'TF': 'F', 'message': 'AI 接口调用失败, 请稍后再试'})

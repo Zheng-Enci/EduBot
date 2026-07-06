@@ -1,14 +1,14 @@
 import inspect
-import io
 import os
 
 import cv2
-import requests
 from flask import Blueprint, request, jsonify, send_file
 
 from Tools import log_manager
 from Tools.token_manager import verify_token
 from blueprint_dao import show_video_processed_result_sql
+from Model.tong_yi_qian_wen import get_ai_output_fun  # 直接导入 AI 函数
+from Model.image_processing import process_image_fun  # 直接导入图片处理函数
 
 show_video_processed_result_bp = Blueprint('show_video_processed_result_api', __name__, url_prefix = '/show_video_processed_result')
 
@@ -128,8 +128,8 @@ def get_ai_analysis_result():
             '''
     }
     try:
-        response = requests.post(url = os.getenv('AI_URL') + '/get_ai_output', data = {'user_input': str(user_input)})
-        return jsonify(response.text)
+        ai_output = get_ai_output_fun(str(user_input))  # 直接调用 AI 函数
+        return jsonify(ai_output)
     except Exception as e:
         log_manager.log_error(__file__, inspect.currentframe().f_lineno, str(e))
         return jsonify('AI 接口调用失败')
@@ -236,17 +236,13 @@ def process_image():
     if not image_file:
         return jsonify({'TF': 'F','message': '未传入 image 文件'})
 
-    image_data = image_file.read()
-    files = {
-        'image': (image_file.filename, io.BytesIO(image_data), image_file.mimetype)
-    }
-    data = {'classes': classes}
+    image_data = image_file.read()  # 读取图片二进制数据
     try:
-        response = requests.post(os.getenv('IMAGE_PROCESSING_BASE_API_URL') + '/process_image', files = files, data = data)
-        return jsonify({'TF': 'T','data': response.json()})
+        result = process_image_fun(image_data, eval(classes))  # 直接调用图片处理函数
+        return jsonify({'TF': 'T', 'data': result})
     except Exception as e:
         log_manager.log_error(__file__, inspect.currentframe().f_lineno, str(e))
-        return jsonify({'TF': 'F','message': '请求图片处理服务失败 '+ str(e)})
+        return jsonify({'TF': 'F','message': '图片处理服务失败 '+ str(e)})
 
 @show_video_processed_result_bp.route('/get_video_classes', methods = ['POST'])
 def get_video_classes():

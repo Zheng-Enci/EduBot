@@ -1,12 +1,10 @@
 import inspect
-import io
-import os
 
-import requests
 from flask import Blueprint, request, jsonify
 
 from Tools import log_manager
 from Tools.token_manager import verify_token
+from Model.image_processing import process_image_fun  # 直接导入图片处理函数
 
 image_processing_bp = Blueprint('image_processing_api', __name__, url_prefix = '/image_processing')
 
@@ -33,17 +31,13 @@ def process_image():
     if not image_file:
         return jsonify({'TF': 'F','message': '未传入 image 文件'})
 
-    image_data = image_file.read()
-    files = {
-        'image': (image_file.filename, io.BytesIO(image_data), image_file.mimetype)
-    }
-    data = {'classes': classes}
+    image_data = image_file.read()  # 读取图片二进制数据
     try:
-        response = requests.post(os.getenv('IMAGE_PROCESSING_BASE_API_URL') + '/process_image', files = files, data = data)
-        return jsonify({'TF': 'T','data': response.json()})
+        result = process_image_fun(image_data, eval(classes))  # 直接调用图片处理函数
+        return jsonify({'TF': 'T', 'data': result})
     except Exception as e:
         log_manager.log_error(__file__, inspect.currentframe().f_lineno, str(e))
-        return jsonify({'TF': 'F','message': '请求图片处理服务失败 '+ str(e)})
+        return jsonify({'TF': 'F','message': '图片处理服务失败 '+ str(e)})
 
 @image_processing_bp.route('/check_token', methods = ['POST'])
 def check_token():

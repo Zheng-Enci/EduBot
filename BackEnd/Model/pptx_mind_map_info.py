@@ -88,7 +88,7 @@ def generate_mind_map(texts: list) -> dict:
             validated_data = MindMapNode(**ai_output)
             return validated_data.model_dump()
         except Exception as e:
-            with open('pptx生成思维导图信息.log', 'a') as f:
+            with open('pptx_mind_map_info.log', 'a') as f:  # 使用英文日志文件名
                 f.write(f"{str(e)}\n")
             continue
     return {"id": "root", "topic": "生成失败", "children": []}

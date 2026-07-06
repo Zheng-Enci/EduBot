@@ -1,10 +1,11 @@
 import inspect
-import os
-import requests
+import json
+
 from flask import Blueprint, request, jsonify
 
 from Tools import log_manager
 from Tools.token_manager import verify_token
+from Model.pptx_mind_map_info import generate_mind_map  # 直接导入思维导图生成函数
 
 pptx_generates_mind_maps_bp = Blueprint('pptx_generates_mind_maps_bp', __name__, url_prefix='/pptx_generates_mind_maps')
 
@@ -39,11 +40,8 @@ def upload_ppts_file():
         return jsonify({'TF': 'F', 'message': '文本内容未提供或为空'})
 
     try:
-        response = requests.post(
-            url = os.getenv('AI_URL_OF_PPTX_GENERATES_MIND_MAP') + '/get_pptx_mind_maps',
-            data = {'texts': str(texts)}
-        )
-        return jsonify({'TF': 'T', 'ai_output': response.text})
+        mind_map = generate_mind_map(texts)  # 直接调用思维导图生成函数
+        return jsonify({'TF': 'T', 'ai_output': mind_map})
     except Exception as e:
         log_manager.log_error(__file__, inspect.currentframe().f_lineno, str(e))
         return jsonify({'TF': 'F', 'error': '生成思维导图接口调用失败'})

@@ -1,15 +1,15 @@
 import inspect
-import os
 
-import requests
 from flask import Blueprint, request, jsonify
 
 from Tools import log_manager
 from Tools.token_manager import verify_token
+from Model.tong_yi_qian_wen import get_ai_output_fun  # 直接导入 AI 函数
 
-ai_chat_bp = Blueprint('ai_chat_api', __name__, url_prefix = '/ai_chat')
+ai_chat_bp = Blueprint('ai_chat_api', __name__, url_prefix='/ai_chat')
 
-@ai_chat_bp.route('/check_token', methods = ['POST'])
+
+@ai_chat_bp.route('/check_token', methods=['POST'])
 def check_token():
     token = request.form.get('token')
 
@@ -22,7 +22,8 @@ def check_token():
 
     return jsonify({'TF': 'F', 'message': 'Token 是无效的'})
 
-@ai_chat_bp.route('/get_ai_output', methods = ['POST'])
+
+@ai_chat_bp.route('/get_ai_output', methods=['POST'])
 def get_ai_output():
     token = request.form.get('token')
     if token is None or token.strip() == '':
@@ -95,11 +96,10 @@ def get_ai_output():
         '我现在的输入': user_input,
     }
     try:
-        response = requests.post(
-            url = os.getenv('AI_URL') + '/get_ai_output',
-            data = {'user_input': str(user_input), 'system_prompt': system_prompt}
-        )
-        return jsonify({'TF': 'T', 'ai_output': response.text})
+        ai_output = get_ai_output_fun(
+            str(user_input), system_prompt)  # 直接调用 AI 函数
+        return jsonify({'TF': 'T', 'ai_output': ai_output})
     except Exception as e:
-        log_manager.log_error(__file__, inspect.currentframe().f_lineno, str(e))
+        log_manager.log_error(
+            __file__, inspect.currentframe().f_lineno, str(e))
         return jsonify({'TF': 'F', 'error': 'AI 接口调用失败'})
