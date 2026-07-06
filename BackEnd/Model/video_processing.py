@@ -5,12 +5,12 @@
 使用方法:
     从 BackEnd 目录运行: python Model/video_processing.py
 """
-from blueprint_dao import models_sql  # 直接导入数据库操作函数
-from Model.models.yolo_model import YoloModel
-from Model.models.stand_model import StandModel
-from Model.models.use_phone_model import UsePhoneModel
-from Model.models.look_up_model import LookUpModel
 from Model.models.head_on_desk_model import HeadOnDeskModel
+from Model.models.look_up_model import LookUpModel
+from Model.models.use_phone_model import UsePhoneModel
+from Model.models.stand_model import StandModel
+from Model.models.yolo_model import YoloModel
+from blueprint_dao import models_sql  # 直接导入数据库操作函数
 import os
 import sys
 import time
