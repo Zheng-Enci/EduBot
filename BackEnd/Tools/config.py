@@ -20,7 +20,7 @@ class Config:
         self.config_dict = {
             # 数据库配置
             'MYSQL_USER': 'root',  # MySQL 用户名
-            'MYSQL_PASSWORD': '123456',  # MySQL 密码
+            'MYSQL_PASSWORD': '13174662233mysql',  # MySQL 密码
             'MYSQL_HOST': 'localhost',  # MySQL 主机地址
             'MYSQL_PORT': '3306',  # MySQL 端口
             'MYSQL_DATABASE': 'edubot',  # MySQL 数据库名
