@@ -16,6 +16,7 @@ if backend_dir not in sys.path:
     sys.path.insert(0, backend_dir)  # 插入到 sys.path 最前面
 
 import cv2
+import torch
 
 # 加载数据库配置并设置环境变量，供 blueprint_dao 使用
 from Tools.config import Config
@@ -37,6 +38,13 @@ def main():
     轮询获取未处理的视频，使用模型进行分析，并将结果保存到数据库
     """
     device = input('Please input the device you want to use: ')  # 获取推理设备
+    # 自动检测 CUDA 是否可用，不可用时回退到 CPU
+    if device.lower() == 'cuda' or device.lower() == 'gpu':
+        if not torch.cuda.is_available():
+            print('CUDA is not available, falling back to CPU')
+            device = 'cpu'
+        else:
+            device = 'cuda'
     video_save_path = input('Please input the video save path: ')  # 获取视频保存路径
 
     weights_dir = os.path.join(
