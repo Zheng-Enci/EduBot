@@ -4,8 +4,8 @@ class Config:
             'debug': False,
             'host': '0.0.0.0',
             'port': 8080,
-            'front_end_domain_name': 'http://10.0.48.241:9004',
-            'backend_domain_name': 'http://10.0.48.168:9004/zheng_en_ci',
+            'front_end_domain_name': 'http://10.0.48.241:8080',
+            'backend_domain_name': 'http://10.0.48.241:3000',
         }
     
     def get_config(self) -> dict:
