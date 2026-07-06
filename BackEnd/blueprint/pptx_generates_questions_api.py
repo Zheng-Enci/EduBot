@@ -7,8 +7,9 @@ from Tools.token_manager import verify_token
 from Model.tong_yi_qian_wen import get_ai_output_fun  # 直接导入 AI 函数
 
 pptx_generates_questions_bp = Blueprint(
-    'pptx_generates_questions_bp', __name__, url_prefix = '/pptx_generates_questions'
+    'pptx_generates_questions_bp', __name__, url_prefix='/pptx_generates_questions'
 )
+
 
 @pptx_generates_questions_bp.route('/check_token', methods=["POST"])
 def check_token():
@@ -25,7 +26,7 @@ def check_token():
         return jsonify({'TF': 'F', 'message': 'Token 无效'})
 
 
-@pptx_generates_questions_bp.route('/get_questions_by_pptx_text', methods = ["POST"])
+@pptx_generates_questions_bp.route('/get_questions_by_pptx_text', methods=["POST"])
 def get_questions_by_pptx_text():
     token = request.form.get('token')
     if token is None or token.strip() == '':
@@ -65,10 +66,12 @@ def get_questions_by_pptx_text():
         "用户提供原始提示词": "根据 Pptx 知识库内容，" + user_request,
     }
     try:
-        user_request = get_ai_output_fun(str(user_input), system_prompt)  # 直接调用 AI 函数优化提示词
+        user_request = get_ai_output_fun(
+            str(user_input), system_prompt)  # 直接调用 AI 函数优化提示词
 
     except Exception as e:
-        log_manager.log_error(__file__, inspect.currentframe().f_lineno, str(e))
+        log_manager.log_error(
+            __file__, inspect.currentframe().f_lineno, str(e))
         return jsonify({'TF': 'F', 'message': 'AI 接口调用失败, 请稍后再试'})
 
     system_prompt = """作为专业智能出题系统（只会出题，不会提供答案和解析），我严格遵循以下工作流程：
@@ -89,13 +92,16 @@ def get_questions_by_pptx_text():
         "用户要求": user_request
     }
     try:
-        ai_output = get_ai_output_fun(str(user_input), system_prompt)  # 直接调用 AI 函数生成题目
+        ai_output = get_ai_output_fun(
+            str(user_input), system_prompt)  # 直接调用 AI 函数生成题目
         return jsonify({'TF': 'T', 'ai_output': ai_output})
     except Exception as e:
-        log_manager.log_error(__file__, inspect.currentframe().f_lineno, str(e))
+        log_manager.log_error(
+            __file__, inspect.currentframe().f_lineno, str(e))
         return jsonify({'TF': 'F', 'message': 'AI 接口调用失败, 请稍后再试'})
 
-@pptx_generates_questions_bp.route('/get_questions_answers_by_pptx_text', methods = ["POST"])
+
+@pptx_generates_questions_bp.route('/get_questions_answers_by_pptx_text', methods=["POST"])
 def get_questions_answers_by_pptx_text():
     token = request.form.get('token')
     if token is None or token.strip() == '':
@@ -140,8 +146,10 @@ def get_questions_answers_by_pptx_text():
         "题目": questions
     }
     try:
-        ai_output = get_ai_output_fun(str(user_input), system_prompt)  # 直接调用 AI 函数生成答案解析
+        ai_output = get_ai_output_fun(
+            str(user_input), system_prompt)  # 直接调用 AI 函数生成答案解析
         return jsonify({'TF': 'T', 'ai_output': ai_output})
     except Exception as e:
-        log_manager.log_error(__file__, inspect.currentframe().f_lineno, str(e))
+        log_manager.log_error(
+            __file__, inspect.currentframe().f_lineno, str(e))
         return jsonify({'TF': 'F', 'message': 'AI 接口调用失败, 请稍后再试'})
