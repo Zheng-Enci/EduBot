@@ -8,17 +8,14 @@ from Tools.config import Config
 def main():
     config = Config().get_config()
 
-    os.environ['MYSQL_USER'] = config['MYSQL_USER']
-    os.environ['MYSQL_PASSWORD'] = config['MYSQL_PASSWORD']
-    os.environ['MYSQL_HOST'] = config['MYSQL_HOST']
-    os.environ['MYSQL_PORT'] = config['MYSQL_PORT']
-    os.environ['MYSQL_DATABASE'] = config['MYSQL_DATABASE']
-    os.environ['SECRET_KEY'] = config['SECRET_KEY']
-    os.environ['AI_URL'] = config['AI_URL']
-    os.environ['IMAGE_PROCESSING_BASE_API_URL'] = config['IMAGE_PROCESSING_BASE_API_URL']
-    os.environ['AI_URL_OF_PPTX_GENERATES_MIND_MAP'] = config['AI_URL_OF_PPTX_GENERATES_MIND_MAP']
+    os.environ['MYSQL_USER'] = config['MYSQL_USER']  # 设置 MySQL 用户名
+    os.environ['MYSQL_PASSWORD'] = config['MYSQL_PASSWORD']  # 设置 MySQL 密码
+    os.environ['MYSQL_HOST'] = config['MYSQL_HOST']  # 设置 MySQL 主机地址
+    os.environ['MYSQL_PORT'] = config['MYSQL_PORT']  # 设置 MySQL 端口
+    os.environ['MYSQL_DATABASE'] = config['MYSQL_DATABASE']  # 设置 MySQL 数据库名
+    os.environ['SECRET_KEY'] = config['SECRET_KEY']  # 设置 Flask 密钥
 
-    os.makedirs('static\\videos', exist_ok = True)
+    os.makedirs('static\\videos', exist_ok=True)
 
     from blueprint.navigation_api import navigation_api
     from blueprint.login_register_api import login_register_api
@@ -46,7 +43,7 @@ def main():
         response.headers['Cross-Origin-Embedder-Policy'] = 'require-corp'
         return response
 
-    CORS(app, supports_credentials = True)
+    CORS(app, supports_credentials=True)
     app.register_blueprint(index_bp)
     app.register_blueprint(login_register_api)
     app.register_blueprint(navigation_api)
@@ -62,9 +59,10 @@ def main():
     app.register_blueprint(pptx_generates_lesson_plans_bp)
     app.register_blueprint(analysis_of_key_english_difficulties_and_points_bp)
     app.run(
-        debug = eval(config['DEBUG']), host = config['HOST'], port = config['PORT'],
-        threaded = True,
-        )
+        debug=eval(config['DEBUG']), host=config['HOST'], port=config['PORT'],
+        threaded=True,
+    )
+
 
 if __name__ == '__main__':
     main()
