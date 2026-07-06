@@ -17,6 +17,12 @@ if backend_dir not in sys.path:
 
 import cv2
 
+# 加载数据库配置并设置环境变量，供 blueprint_dao 使用
+from Tools.config import Config
+config = Config().get_config()
+for key in ['MYSQL_USER', 'MYSQL_PASSWORD', 'MYSQL_HOST', 'MYSQL_PORT', 'MYSQL_DATABASE']:
+    os.environ[key] = config[key]
+
 from blueprint_dao import models_sql  # 直接导入数据库操作函数
 from Model.models.yolo_model import YoloModel
 from Model.models.stand_model import StandModel
