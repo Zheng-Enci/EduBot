@@ -99,7 +99,7 @@ flowchart LR
 | YOLOv8m | 25.9M | 78.9 | 0.436 | 51.8 MB |
 | YOLOv8l | 43.6M | 164.8 | 0.338 | 87.6 MB |
 
-YOLOv8s 在精度与速度之间取得了最佳平衡：mAP50-95 仅比 v8m 低 0.014，但参数量减少超过 50%，推理速度快数倍。
+YOLOv8s 在精度与速度之间取得了最佳平衡：mAP50-95 仅比 v8m 低 0.014，但参数量减少超过 50%，单图推理端到端耗时约 3.5 ms（≈286 fps）。
 
 #### 2.2.2 推理配置
 
@@ -112,7 +112,17 @@ model(imgsz=512, conf=0.08, iou=0.16, classes=[0])
 - IoU 阈值：0.16（密集场景下允许更多重叠检测）
 - 仅检测 person 类
 
-#### 2.2.3 训练配置
+#### 2.2.3 训练策略：两阶段训练
+
+由于课堂场景下的标注数据有限，采用**两阶段训练策略**：先在大规模通用数据集上预训练，再在目标场景数据上微调。
+
+**阶段一：COCO 行人预训练**
+
+在 COCO 数据集上仅使用 "person" 类别进行预训练，使模型学习通用的人体特征与检测能力。
+
+**阶段二：教室场景微调（Fine-tuning）**
+
+在阶段一的基础上，使用厦门工学院真实课堂监控场景采集的标注数据进行微调，使模型适应教室特有的视角、密度与遮挡分布。
 
 | 参数 | 值 |
 |------|-----|
@@ -251,10 +261,10 @@ transforms.Compose([
 
 | 模型 | 参数量 | GFLOPs | Val mAP | Val mAP@50 | Val mAP@75 | Val mAR@100 | 模型大小 | 训练时间 | 推理速度 |
 |------|--------|--------|---------|------------|------------|-------------|---------|---------|---------|
-| Faster R-CNN (MobileNetV3 Large 320 FPN) | 18.9M | 0.9 | 9.09 | 24.92 | 4.74 | 14.57 | — | 11.72 h | 36 fps |
+| Faster R-CNN (MobileNetV3 Large 320 FPN) | 18.9M | 0.9 | 9.09 | 24.92 | 4.74 | 14.57 | 72.5 MB | 11.72 h | 36 fps |
 | Faster R-CNN (MobileNetV3 Large FPN) | 18.9M | 4.5 | 22.33 | 45.93 | 19.49 | 28.62 | 72.4 MB | 11.72 h | 38 fps |
 | Faster R-CNN (ResNet50 FPN) | 41.3M | 133.9 | **28.61** | **50.65** | 29.55 | **35.33** | 158 MB | 33.56 h | 17 fps |
-| Faster R-CNN (ResNet50 FPN v2) | 43.3M | 280.4 | 23.17 | 41.81 | 23.68 | 28.41 | — | — | 12 fps |
+| Faster R-CNN (ResNet50 FPN v2) | 43.3M | 280.4 | 23.17 | 41.81 | 23.68 | 28.41 | 165.3 MB | 40.33 h | 12 fps |
 
 **分析：**
 - 所有 Faster R-CNN 变体的 Val mAP 均显著低于 YOLOv8s（最高 28.61 vs 70.4 mAP@50）
@@ -266,16 +276,16 @@ transforms.Compose([
 
 | 模型 | 架构类型 | 参数量 | mAP@50 | mAP@50-95 | 训练时间 | 推理速度 |
 |------|---------|--------|--------|-----------|---------|---------|
-| Faster R-CNN (MobileNetV3 320) | Two-Stage | 18.9M | 24.92 | — | 11.72 h | 36 fps |
-| Faster R-CNN (MobileNetV3) | Two-Stage | 18.9M | 45.93 | — | 11.72 h | 38 fps |
+| Faster R-CNN (MobileNetV3 320) | Two-Stage | 18.9M | 24.92 | 9.09 | 11.72 h | 36 fps |
+| Faster R-CNN (MobileNetV3) | Two-Stage | 18.9M | 45.93 | 22.33 | 11.72 h | 38 fps |
 | Faster R-CNN (ResNet50) | Two-Stage | 41.3M | 50.65 | 28.61 | 33.56 h | 17 fps |
-| Faster R-CNN (ResNet50 v2) | Two-Stage | 43.3M | 41.81 | 23.17 | — | 12 fps |
-| YOLOv8n | One-Stage | 3.0M | 68.50 | 41.00 | 5.14 h | — |
-| **YOLOv8s (Ours)** | **One-Stage** | **11.1M** | **70.40** | **42.20** | **7.42 h** | **~900 fps** |
-| YOLOv8m | One-Stage | 25.9M | 67.40 | 43.60 | 14.41 h | — |
-| YOLOv8l | One-Stage | 43.6M | 53.30 | 33.80 | 17.85 h | — |
+| Faster R-CNN (ResNet50 v2) | Two-Stage | 43.3M | 41.81 | 23.17 | 40.33 h | 12 fps |
+| YOLOv8n | One-Stage | 3.0M | 68.50 | 41.00 | 5.14 h | 435 fps |
+| **YOLOv8s (Ours)** | **One-Stage** | **11.1M** | **70.40** | **42.20** | **7.42 h** | **286 fps** |
+| YOLOv8m | One-Stage | 25.9M | 67.40 | 43.60 | 14.41 h | 159 fps |
+| YOLOv8l | One-Stage | 43.6M | 53.30 | 33.80 | 17.85 h | 119 fps |
 
-> 注：YOLO 指标为 best.pt EarlyStop 验证结果；Faster R-CNN 指标为独立评估结果。
+> 注：YOLO 指标为 best.pt EarlyStop 验证结果；Faster R-CNN 指标为独立评估结果。推理速度为单张图片端到端耗时（preprocess + inference + postprocess）换算，硬件为 NVIDIA GeForce RTX 4060。
 
 ### 3.4 行为分类模型对比实验
 
@@ -285,7 +295,7 @@ transforms.Compose([
 
 | 模型 | 参数量 | GFLOPs | 平均 Macro-F1 | 相对 LBR-Net |
 |------|--------|--------|--------------|-------------|
-| **LBR-Net (Ours)** | **53,858 ~ 843,362** | **—** | **82.96%** | **—** |
+| **LBR-Net (Ours)** | **53,858 – 843,362** | **0.020 – 0.029** | **82.96%** | **—** |
 | ResNet18 | 11,177,538 | 0.148 | 68.96% | −14.00 pp |
 | MobileNetV2-0.20 | 192,898 | 0.003 | 49.06% | −33.90 pp |
 | MobileNetV3-Small-0.35 | 198,466 | 0.001 | 50.11% | −32.85 pp |
@@ -305,19 +315,20 @@ transforms.Compose([
 
 #### 3.4.3 五行为分类详细对比（Accuracy）
 
-| 模型 | 趴桌 | 抬头 | 站立 | 玩手机 | 交头接耳 |
-|------|------|------|------|--------|---------|
-| **LBR-Net (Ours)** | 94.96% | 98.70% | 99.31% | 94.98% | 94.57% |
-| ResNet18 | 86.24% | 84.14% | 96.23% | 83.68% | 72.49% |
-| MobileNetV2-0.20 | 95.43% | 55.27% | 91.49% | 91.78% | 94.57% |
-| MobileNetV3-Small-0.35 | 85.13% | 70.50% | 85.33% | 91.82% | 94.57% |
-| ShuffleNetV2-Tiny | 95.43% | 54.85% | 91.49% | 72.62% | 83.05% |
-| MobileNetV1-0.25 | 95.09% | 56.86% | 85.60% | 84.79% | 79.52% |
+| 模型 | 趴桌 | 抬头 | 站立 | 玩手机 | 交头接耳 | 平均 |
+|------|------|------|------|--------|---------|------|
+| **LBR-Net (Ours)** | 94.96% | 98.70% | 99.31% | 94.98% | 94.57% | **96.50%** |
+| ResNet18 | 86.24% | 84.14% | 96.23% | 83.68% | 72.49% | 84.56% |
+| MobileNetV2-0.20 | 95.43% | 55.27% | 91.49% | 91.78% | 94.57% | 85.71% |
+| MobileNetV3-Small-0.35 | 85.13% | 70.50% | 85.33% | 91.82% | 94.57% | 85.47% |
+| ShuffleNetV2-Tiny | 95.43% | 54.85% | 91.49% | 72.62% | 83.05% | 79.49% |
+| MobileNetV1-0.25 | 95.09% | 56.86% | 85.60% | 84.79% | 79.52% | 80.37% |
 
 **分析：**
 - LBR-Net 以平均 Macro-F1 **82.96%** 大幅领先，比 ResNet18 高出 **14.00 个百分点**，比最优轻量模型（MobileNetV1-0.25, 50.67%）高出 **32.29 个百分点**
 - 四个轻量模型（MobileNetV2/V3、ShuffleNetV2、MobileNetV1）在多数行为上出现 **正类完全漏检**（F1=0），Macro-F1 退化至接近随机水平（~50%）
 - ResNet18 虽然参数量是 LBR-Net 最大配置的 **13.2 倍**（11.18M vs 843K），但在交头接耳等难样本行为上仍落后 LBR-Net **17.07 pp**（49.37% vs 66.44%）
+- **参数量与 GFLOPs 的解耦**：LBR-Net 在参数量（53K–843K）低于四个轻量模型（192K–213K）的同时，GFLOPs（0.020–0.029）却高出约一个量级。原因在于其深层通道配置（最高 512 通道）与多次 stride-2 下采样带来的密集空间运算——它用更少的"可学习参数"换取了更充分的特征提取计算量。这一设计在 CPU/NPU 等以参数量决定内存占用、以 MACs 决定时延的部署场景下，实现了"小内存、可控算力"的折中，而非单纯追求最低 GFLOPs。
 - LBR-Net 五个模型的总参数量为 **1,534,954**（~1.53M），仅为单个 ResNet18 的 **13.7%**，五个模型可同时运行
 
 ### 3.5 最终系统指标
@@ -325,7 +336,7 @@ transforms.Compose([
 | 指标 | 数值 |
 |------|------|
 | 人体检测模型 | YOLOv8s（mAP@50 = 0.704, mAP@50-95 = 0.422） |
-| 人体检测推理速度 | ~1.1 ms/frame (inference) |
+| 人体检测推理速度 | 2.4 ms/frame (inference)，端到端 ≈3.5 ms/frame（≈286 fps，RTX 4060） |
 | 行为分类架构 | LBR-Net（5 个二分类器） |
 | 行为分类平均 Macro-F1 | 82.96% |
 | 行为分类平均 Accuracy | 96.50% |
@@ -415,150 +426,7 @@ transforms.Compose([
 
 ---
 
-## 5. 复现步骤
-
-### 5.1 环境要求
-
-```
-Python >= 3.12
-CUDA >= 12.4
-GPU VRAM >= 8GB (推荐 NVIDIA RTX 4060 Ti 或更高)
-```
-
-### 5.2 安装依赖
-
-```bash
-# 克隆项目
-git clone <repository_url>
-cd EduBot
-
-# 安装依赖
-pip install ultralytics==8.3.99
-pip install torch==2.5.1 torchvision==0.20.1
-pip install opencv-python==4.11.0.86
-pip install flask==3.1.0 flask-cors==5.0.1
-pip install sqlalchemy==2.0.40 pymysql==1.1.1
-pip install bcrypt==4.3.0 pyjwt==2.10.1
-```
-
-### 5.3 人体检测模型训练
-
-```bash
-# 准备数据集（YOLO 格式）
-# 数据集目录结构：
-# dataset/
-#   train/
-#     images/
-#     labels/
-#   val/
-#     images/
-#     labels/
-#   data.yaml
-
-# 训练 YOLOv8s
-from ultralytics import YOLO
-
-model = YOLO('yolov8s.pt')  # 加载预训练权重
-results = model.train(
-    data='dataset/data.yaml',
-    epochs=200,
-    batch=4,
-    imgsz=640,
-    optimizer='AdamW',
-    lr0=0.01,
-    weight_decay=0.0005,
-    patience=1000,
-    erasing=0.4,
-    auto_augment='randaugment',
-    mosaic=0.0,
-    mixup=0.0,
-    device=0
-)
-```
-
-### 5.4 行为分类模型训练
-
-```python
-import torch
-import torch.nn as nn
-from torch.utils.data import DataLoader
-from torchvision import transforms
-
-# 数据预处理
-transform = transforms.Compose([
-    transforms.Resize((64, 64)),
-    transforms.ToTensor(),
-    transforms.Normalize(mean=[0.5, 0.5, 0.5], std=[0.5, 0.5, 0.5])
-])
-
-# 数据集
-train_dataset = ImageFolder('dataset/train', transform=transform)
-val_dataset = ImageFolder('dataset/val', transform=transform)
-train_loader = DataLoader(train_dataset, batch_size=64, shuffle=True)
-val_loader = DataLoader(val_dataset, batch_size=64, shuffle=False)
-
-# 模型、损失函数、优化器
-model = BottleneckResNetClassifier(num_classes=2)
-criterion = nn.BCEWithLogitsLoss()
-optimizer = torch.optim.Adam(model.parameters(), lr=0.0005)
-
-# 训练循环
-for epoch in range(10):
-    model.train()
-    for images, labels in train_loader:
-        optimizer.zero_grad()
-        outputs = model(images)
-        loss = criterion(outputs, labels.float())
-        loss.backward()
-        optimizer.step()
-    
-    # 验证
-    model.eval()
-    correct = 0
-    total = 0
-    with torch.no_grad():
-        for images, labels in val_loader:
-            outputs = model(images)
-            _, predicted = torch.max(outputs, 1)
-            total += labels.size(0)
-            correct += (predicted == labels).sum().item()
-    print(f'Epoch [{epoch+1}/10], Val Accuracy: {100*correct/total:.2f}%')
-```
-
-### 5.5 推理部署
-
-```bash
-# 启动后端服务
-cd BackEnd
-python App.py
-
-# 启动前端服务
-cd FrontEnd
-python main.py
-
-# 启动视频推理服务
-cd Model
-python 处理视频.py
-
-# 启动图片推理服务
-cd Model
-python 处理图片.py
-```
-
-### 5.6 预训练权重
-
-| 模型 | 权重文件 | 用途 |
-|------|---------|------|
-| YOLOv8s | `Model/weights/all.pt` | 人体检测 |
-| HeadOnDeskModel | `Model/weights/head_on_desk.pth` | 趴桌行为分类 |
-| LookUpModel | `Model/weights/look_up.pth` | 抬头行为分类 |
-| StandModel | `Model/weights/stand.pth` | 站立行为分类 |
-| UsePhoneModel | `Model/weights/play_phone.pth` | 玩手机行为分类 |
-| WhisperingModel | `Model/weights/whispering.pth` | 交头接耳行为分类 |
-
----
-
-## 6. 总结
+## 5. 总结
 
 本文提出的轻量化双模块检测架构在课堂行为检测任务中取得了以下成果：
 
