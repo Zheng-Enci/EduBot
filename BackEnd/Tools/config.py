@@ -3,6 +3,8 @@
 提供项目运行所需的所有配置信息
 """
 
+import os
+
 
 class Config:
     """
@@ -20,7 +22,7 @@ class Config:
         self.config_dict = {
             # 数据库配置
             'MYSQL_USER': 'root',  # MySQL 用户名
-            'MYSQL_PASSWORD': '<MYSQL_PASSWORD>',  # MySQL 密码（通过环境变量或本地配置提供）
+            'MYSQL_PASSWORD': os.environ.get('MYSQL_PASSWORD', '<MYSQL_PASSWORD>'),  # MySQL 密码（通过环境变量提供）
             'MYSQL_HOST': 'localhost',  # MySQL 主机地址
             'MYSQL_PORT': '3306',  # MySQL 端口
             'MYSQL_DATABASE': 'edubot',  # MySQL 数据库名
