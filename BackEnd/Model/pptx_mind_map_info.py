@@ -7,9 +7,10 @@ from typing import List, Optional
 import requests
 import json
 import re
+import os
 
 client = OpenAI(
-        api_key = 'sk-4d5e54c483134f919581109a1e936e1c',
+        api_key = os.environ.get("DASHSCOPE_API_KEY", ""),
         base_url = "https://dashscope.aliyuncs.com/compatible-mode/v1",
     )
 

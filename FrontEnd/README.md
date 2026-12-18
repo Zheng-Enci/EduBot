@@ -168,7 +168,7 @@ class Config:
 
 ## 👥 作者
 
-**郑恩赐**
+**开发团队**
 
 ## 🙏 致谢
 
@@ -178,7 +178,7 @@ class Config:
 
 如有问题或建议，请通过以下方式联系：
 - 提交 [Issue](https://gitee.com/zheng-enci050704/AiKeTangJiaoXuePingCeXiTong_QianDuan/issues)
-- 发送邮件至：zheng_enci@qq.com
+- 通过仓库 Issue 反馈
 
 ---
 
